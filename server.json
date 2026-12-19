@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.qordjr2037-ctrl/aws-cost-lint-mcp",
   "title": "AWS & Terraform Cost Waste Linter MCP",
-  "description": "Local stdio MCP server to lint AWS Terraform IaC (aws-cost, terraform-cost, cost-lint) for 12 cloud FinOps waste rules.",
+  "description": "Local stdio MCP server to lint AWS Terraform IaC (aws-cost, terraform-cost, cost-lint) FinOps.",
   "repository": {
     "url": "https://github.com/qordjr2037-ctrl/aws-cost-lint-mcp",
     "source": "github"
