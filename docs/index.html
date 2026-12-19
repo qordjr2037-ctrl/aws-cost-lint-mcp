@@ -86,16 +86,18 @@ const RULES = [
   { id:'FIN008', sev:'medium', title:'Unattached / static Elastic IP or idle ALB', mo:25, re:/resource\s+"aws_eip"|resource\s+"aws_lb"/i, fix:'Consolidate ALBs via host/path routing and release unassociated EIPs ($3.6/mo each).' }
 ];
 
-function loadSample(){
+function loadSample(isAuto){
   document.getElementById('input').value = 'resource "aws_instance" "web" {\n  instance_type = "m4.xlarge"\n  root_block_device { volume_type = "gp2" }\n}\nresource "aws_db_instance" "dev" {\n  multi_az = true\n}\nresource "aws_nat_gateway" "gw" {}\nresource "aws_cloudwatch_log_group" "app" {\n  name = "/app/prod"\n}\nresource "aws_s3_bucket" "logs" {\n  bucket = "acme-logs"\n}';
-  runAudit();
+  runAudit(isAuto);
 }
 
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-function runAudit(){
-  const txt = document.getElementById('input').value;
-  ping('audit_run');
+function runAudit(isAuto){
+  const inpEl = document.getElementById('input');
+  if (!inpEl.value.trim()) { loadSample(isAuto); return; }
+  const txt = inpEl.value;
+  if (!isAuto) ping('audit_run');
   const hits = RULES.filter(r => r.re.test(txt) && (!r.neg || !r.neg.test(txt)));
   const mo = hits.reduce((a,h)=>a+h.mo, 0);
   let html = `<div class="card"><strong>Leaks Found: ${hits.length}</strong> &middot; Est. Monthly Savings: <strong>$${mo}/mo</strong> &middot; Annual: <strong>$${mo*12}/yr</strong></div>`;
@@ -119,9 +121,11 @@ function copyShare(){
   if (location.hash && location.hash.startsWith('#r=')) {
     try {
       document.getElementById('input').value = decodeURIComponent(escape(atob(location.hash.slice(3))));
-      runAudit();
+      runAudit(true);
+      return;
     } catch(_){}
   }
+  loadSample(true);
 })();
 </script>
 
