@@ -1,5 +1,7 @@
 # aws-cost-lint-mcp
 
+> **[Try Free Online AWS Terraform Cost Checker (Zero Install)](https://qordjr2037-ctrl.github.io/aws-cost-lint-mcp/)** — paste any `.tf` file in your browser for instant 12-rule FinOps waste checks (`gp2→gp3`, Graviton, NAT GW, idle EIPs), or [get a 1-click free CloudSaver audit](https://4eok.185.8.106.224.sslip.io/h/L110?utm_source=github-readme).
+
 Zero-dependency local **Model Context Protocol (MCP)** server & CLI that audits AWS Terraform IaC (`aws-cost`, `terraform-cost`, `cost-lint`) for **12 high-impact FinOps cloud cost waste anti-patterns** — right inside Claude Desktop, Cursor, Windsurf, or CI.
 
 ## What It Catches (12 FinOps Rules)
