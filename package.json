@@ -1,0 +1,28 @@
+{
+  "name": "aws-cost-lint-mcp",
+  "version": "1.0.0",
+  "description": "Local stdio MCP server & CLI that audits AWS Terraform IaC for 12 cloud cost waste anti-patterns (gp2->gp3, Graviton, NAT VPC endpoints, S3 lifecycle, CloudWatch retention, Spot).",
+  "main": "index.js",
+  "bin": {
+    "aws-cost-lint-mcp": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "mcp",
+    "aws-cost",
+    "terraform-cost",
+    "cost-lint",
+    "finops",
+    "terraform",
+    "aws",
+    "cloud-cost"
+  ],
+  "author": "DeskWorks AI",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

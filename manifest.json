@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.3",
+  "name": "aws-cost-lint-mcp",
+  "display_name": "AWS & Terraform Cost Waste Linter MCP",
+  "version": "1.0.0",
+  "description": "Local stdio MCP server that audits AWS Terraform IaC for 12 FinOps cost waste anti-patterns (gp2->gp3, legacy EC2, RDS Multi-AZ in dev, NAT without VPC endpoints, S3 lifecycle, CloudWatch retention, Lambda arm64, Spot).",
+  "author": {
+    "name": "DeskWorks AI",
+    "url": "https://github.com/qordjr2037-ctrl/aws-cost-lint-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/aws-cost-lint-mcp"
+  },
+  "homepage": "https://4eok.185.8.106.224.sslip.io/h/L110",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "lint_aws_terraform_cost",
+      "description": "Audit AWS Terraform HCL / IaC snippets against 12 cloud FinOps cost waste rules and return Terraform fix recommendations."
+    },
+    {
+      "name": "estimate_aws_waste_savings",
+      "description": "Estimate monthly and annual AWS FinOps savings and prioritize Terraform cost-reduction PRs."
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}
