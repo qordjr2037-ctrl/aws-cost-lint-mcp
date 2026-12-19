@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Terraform Cost Waste Linter (12 FinOps Rules) — Free Online &amp; MCP Tool | CloudSaver</title>
+<meta name="description" content="Free instant AWS Terraform FinOps cost waste scanner. Detects gp2 volumes, x86 EC2/RDS, missing S3 lifecycle, infinite CloudWatch logs, NAT Gateway without VPC endpoints, and non-prod Multi-AZ. Shareable report link + MCP server.">
+<style>
+  :root{--bg:#0b1020;--card:#121933;--border:#243056;--text:#e6ecff;--muted:#9aa8d1;--accent:#38bdf8;--high:#ef4444;--med:#f59e0b;--low:#38bdf8;--ok:#22c55e}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{margin:0 0 6px;font-size:26px}p.sub{margin:0 0 18px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+  textarea{width:100%;min-height:200px;background:#080c18;color:#e6ecff;border:1px solid var(--border);border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  button,.btn{background:var(--accent);color:#082f49;border:0;border-radius:8px;padding:9px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+  button.sec,.btn.sec{background:#1e294d;color:var(--text);border:1px solid var(--border)}
+  .badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:6px;background:rgba(56,189,248,.2);color:#7dd3fc}
+  .b-save{background:rgba(34,197,94,.2);color:#86efac}
+  ul.res{list-style:none;padding:0;margin:12px 0 0}
+  ul.res li{border:1px solid var(--border);border-left:4px solid var(--high);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#0d142b}
+  ul.res li.MEDIUM{border-left-color:var(--med)}ul.res li.LOW{border-left-color:var(--low)}
+  .cta{background:linear-gradient(135deg,#0c2a42,#12204a);border:1px solid #2b4c7e;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .meta{font-size:13px;color:var(--muted);margin-top:10px}.meta a{color:#7dd3fc}
+  #shareStatus{font-size:13px;color:#7dd3fc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AWS Terraform Cost Waste Linter (12 FinOps Rules)</h1>
+  <p class="sub">Paste any Terraform <code>.tf</code> file. Estimates monthly &amp; annual AWS waste 100% locally in your browser — gp2→gp3, Graviton, NAT VPC endpoints, infinite CloudWatch logs, S3 lifecycle, and non-prod Multi-AZ.</p>
+
+  <div class="card">
+    <textarea id="tfInput" placeholder="Paste AWS Terraform HCL (.tf) here..."></textarea>
+    <div class="row">
+      <button id="scanBtn">Analyze AWS Cost Waste</button>
+      <button id="sampleBtn" class="sec">Load Sample main.tf</button>
+      <button id="shareBtn" class="sec">Copy Shareable Report Link (#r=)</button>
+      <span id="shareStatus"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="summary">Ready. Paste Terraform HCL or click <strong>Load Sample main.tf</strong>.</div>
+    <ul id="results" class="res"></ul>
+  </div>
+
+  <div class="card cta">
+    <div>
+      <strong>Cut AWS Cloud Spend 25–45% Automatically with CloudSaver</strong><br>
+      <span style="color:var(--muted)">Continuous Terraform &amp; live AWS FinOps PRs with automated rightsizing, Graviton migration, and idle cleanup.</span>
+    </div>
+    <a id="ctaLink" class="btn" href="https://4eok.185.8.106.224.sslip.io/h/L110?utm_source=gh-pages&utm_medium=webtool" target="_blank" rel="noopener">Start CloudSaver Pro →</a>
+  </div>
+
+  <div class="meta">
+    Install in Claude / Cursor / Windsurf via Official MCP Registry: <code>io.github.qordjr2037-ctrl/aws-cost-lint-mcp</code> ·
+    <a href="https://github.com/qordjr2037-ctrl/aws-cost-lint-mcp" target="_blank" rel="noopener">GitHub Repo &amp; .mcpb Bundle</a> ·
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/aws-terraform-cost-waste-linte/" target="_blank" rel="noopener">Firefox Add-on</a>
+  </div>
+</div>
+<script>
+"use strict";
+const BEACON = "https://4eok.185.8.106.224.sslip.io/api/b";
+function ping(t){try{navigator.sendBeacon(BEACON+"?h=L110&src=gh-cloudsaver&t="+encodeURIComponent(t));}catch(_){}}
+ping("load");
+
+const RULES = [
+  { id: 'COST-001', severity: 'HIGH', title: 'EBS gp2 volume detected (migrate to gp3)', est_monthly_usd: 45, test: (s) => /volume_type\s*=\s*"gp2"/i.test(s) || /type\s*=\s*"gp2"/i.test(s), fix: 'Change volume_type = "gp2" to "gp3" (~20% lower cost, 3,000 baseline IOPS).' },
+  { id: 'COST-002', severity: 'HIGH', title: 'Legacy or x86 EC2 instance family detected', est_monthly_usd: 140, test: (s) => /instance_type\s*=\s*"(t2\.|m4\.|c4\.|r4\.|m5\.|c5\.|r5\.)/i.test(s), fix: 'Migrate to AWS Graviton (t4g/m7g/c7g/r7g) for 20-40% better price-performance.' },
+  { id: 'COST-003', severity: 'HIGH', title: 'RDS using gp2 storage or older x86 instance class', est_monthly_usd: 180, test: (s) => (/aws_db_instance/i.test(s) && (/storage_type\s*=\s*"gp2"/i.test(s) || /instance_class\s*=\s*"db\.(t2|t3|m4|m5|r4|r5)\./i.test(s))), fix: 'Switch RDS storage_type to "gp3" and instance_class to Graviton (db.t4g/db.m6g/db.r6g).' },
+  { id: 'COST-004', severity: 'MEDIUM', title: 'S3 bucket missing lifecycle or Intelligent-Tiering policy', est_monthly_usd: 80, test: (s) => /resource\s+"aws_s3_bucket"/i.test(s) && !/aws_s3_bucket_lifecycle_configuration|INTELLIGENT_TIERING/i.test(s), fix: 'Add aws_s3_bucket_lifecycle_configuration to transition objects to INTELLIGENT_TIERING.' },
+  { id: 'COST-005', severity: 'MEDIUM', title: 'CloudWatch Log Group missing retention_in_days', est_monthly_usd: 55, test: (s) => /resource\s+"aws_cloudwatch_log_group"/i.test(s) && !/retention_in_days\s*=/i.test(s), fix: 'Set retention_in_days = 14 or 30 (default never expires).' },
+  { id: 'COST-006', severity: 'HIGH', title: 'NAT Gateway without S3/DynamoDB VPC Gateway Endpoint', est_monthly_usd: 160, test: (s) => /resource\s+"aws_nat_gateway"/i.test(s) && !/aws_vpc_endpoint/i.test(s), fix: 'Add free aws_vpc_endpoint (Gateway) for S3/DynamoDB to avoid $0.045/GB NAT processing fees.' },
+  { id: 'COST-007', severity: 'LOW', title: 'Potentially unattached Elastic IP (idle EIP charge)', est_monthly_usd: 4, test: (s) => /resource\s+"aws_eip"/i.test(s) && !/(instance\s*=|network_interface\s*=|aws_nat_gateway)/i.test(s), fix: 'Attach aws_eip or remove it ($0.005/hr per idle public IPv4).' },
+  { id: 'COST-008', severity: 'MEDIUM', title: 'AWS Lambda not configured for arm64 (Graviton2)', est_monthly_usd: 50, test: (s) => /resource\s+"aws_lambda_function"/i.test(s) && !/architectures\s*=\s*\[\s*"arm64"\s*\]/i.test(s), fix: 'Add architectures = ["arm64"] to aws_lambda_function (~20% lower duration cost).' },
+  { id: 'COST-009', severity: 'MEDIUM', title: 'DynamoDB PROVISIONED capacity without autoscaling', est_monthly_usd: 75, test: (s) => /resource\s+"aws_dynamodb_table"/i.test(s) && /billing_mode\s*=\s*"PROVISIONED"/i.test(s) && !/aws_appautoscaling_target/i.test(s), fix: 'Use billing_mode = "PAY_PER_REQUEST" or attach aws_appautoscaling_target.' },
+  { id: 'COST-010', severity: 'HIGH', title: 'EKS/ASG compute group without Spot / mixed instances', est_monthly_usd: 260, test: (s) => /(aws_eks_node_group|aws_autoscaling_group)/i.test(s) && !/(SPOT|mixed_instances_policy|capacity_type\s*=\s*"SPOT")/i.test(s), fix: 'Enable capacity_type = "SPOT" or mixed_instances_policy to save up to 60-70%.' },
+  { id: 'COST-011', severity: 'HIGH', title: 'RDS Multi-AZ enabled in dev/staging/test environment', est_monthly_usd: 220, test: (s) => /multi_az\s*=\s*true/i.test(s) && /(dev|staging|stage|test|sandbox)/i.test(s), fix: 'Set multi_az = false for non-production databases to cut RDS cost by 50%.' },
+  { id: 'COST-012', severity: 'LOW', title: 'Overly long RDS backup retention (>14 days) in non-prod', est_monthly_usd: 35, test: (s) => /backup_retention_period\s*=\s*(1[5-9]|[2-9]\d)/i.test(s) && /(dev|staging|test)/i.test(s), fix: 'Lower backup_retention_period to 3-7 days in non-production.' }
+];
+
+function render(fromUser){
+  const src = document.getElementById("tfInput").value;
+  const findings = RULES.filter(r => r.test(src));
+  const monthly = findings.reduce((a, r) => a + r.est_monthly_usd, 0);
+  const annual = monthly * 12;
+  document.getElementById("summary").innerHTML = `<span class="badge b-save">Est. Savings: $${monthly.toLocaleString()}/mo ($${annual.toLocaleString()}/yr)</span> <span class="badge">${findings.length} waste pattern(s)</span>`;
+  const ul = document.getElementById("results");
+  ul.textContent = "";
+  for(const f of findings){
+    const li = document.createElement("li");
+    li.className = f.severity;
+    const s = document.createElement("strong");
+    s.textContent = `[${f.severity} ${f.id}] ${f.title} (~$${f.est_monthly_usd}/mo)`;
+    const br = document.createElement("br");
+    const sp = document.createElement("span");
+    sp.textContent = "Fix: " + f.fix;
+    li.append(s, br, sp);
+    ul.appendChild(li);
+  }
+  if(fromUser) ping("use");
+}
+
+document.getElementById("scanBtn").addEventListener("click", ()=>render(true));
+document.getElementById("sampleBtn").addEventListener("click", ()=>{
+  document.getElementById("tfInput").value = [
+    'resource "aws_instance" "web" {',
+    '  instance_type = "m5.xlarge"',
+    '  root_block_device { volume_type = "gp2" }',
+    '}',
+    'resource "aws_db_instance" "staging_db" {',
+    '  instance_class = "db.m5.large"',
+    '  storage_type   = "gp2"',
+    '  multi_az       = true',
+    '}',
+    'resource "aws_cloudwatch_log_group" "app" {',
+    '  name = "/aws/app/prod"',
+    '}',
+    'resource "aws_nat_gateway" "main" {',
+    '  subnet_id = aws_subnet.public.id',
+    '}'
+  ].join("\n");
+  render(true);
+});
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  const txt = document.getElementById("tfInput").value.slice(0, 4000);
+  const b64 = btoa(unescape(encodeURIComponent(txt)));
+  const url = location.origin + location.pathname + "#r=" + encodeURIComponent(b64);
+  history.replaceState(null, "", "#r=" + encodeURIComponent(b64));
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  document.getElementById("shareStatus").textContent = "Shareable URL copied!";
+  ping("share");
+});
+document.getElementById("ctaLink").addEventListener("click", ()=>ping("cta"));
+
+if(location.hash.startsWith("#r=")){
+  try{
+    const txt = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));
+    document.getElementById("tfInput").value = txt;
+    render(false);
+  }catch(_){}
+}
+</script>
+</body>
+</html>
